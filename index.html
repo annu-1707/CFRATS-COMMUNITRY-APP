@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Crafts Community</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to set the font and ensure smooth transitions */
+        :root {
+            --primary-color: #4f46e5; /* Indigo 600 */
+            --secondary-color: #a855f7; /* Purple 500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* Ensure the app container fills the viewport */
+        #app {
+            min-height: 100vh;
+        }
+        /* Style for the active tab indicator */
+        .tab-button.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        .dark .tab-button.active {
+            border-bottom: 3px solid #818cf8; /* Indigo 400 */
+            color: #818cf8;
+        }
+        .btn-primary {
+             background-color: var(--primary-color);
+             transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+             background-color: #6366f1; /* Indigo 500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-100">
+
+    <div id="app" class="flex flex-col">
+        <!-- Content will be rendered here by JavaScript -->
+    </div>
+
+    <script>
+        // --- Global State ---
+        let state = {
+            isDarkMode: true, // Start in Dark Mode
+            userRole: null, // 'professional' or 'learner'
+            currentPage: 'registration',
+            currentTab: 'marketplace',
+            // Simulated Data
+            progress: {
+                professional: "2 Courses Listed, 15 Sales",
+                learner: "4 Courses Completed, 3 Following"
+            }
+        };
+
+        const appElement = document.getElementById('app');
+
+        // --- Utility Functions ---
+
+        /** Toggles dark mode and updates the body class */
+        function toggleMode() {
+            state.isDarkMode = !state.isDarkMode;
+            document.documentElement.classList.toggle('dark', state.isDarkMode);
+            renderPage(); // Re-render to ensure all dynamic colors update
+        }
+
+        /** Handles user registration and switches to the main app view */
+        function registerUser(role) {
+            state.userRole = role;
+            state.currentPage = 'main';
+            alertMessage(`Welcome to the community as a ${role.toUpperCase()}!`, 'success');
+            renderPage();
+        }
+
+        /** Switches the active tab in the main application */
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            renderPage(); // Re-render the main app to show new tab content
+        }
+        
+        /** Custom alert system instead of the native alert() */
+        function alertMessage(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                info: 'bg-indigo-500',
+                error: 'bg-red-500'
+            };
+            
+            const existingAlert = document.getElementById('app-alert');
+            if (existingAlert) existingAlert.remove();
+
+            const alertDiv = document.createElement('div');
+            alertDiv.id = 'app-alert';
+            alertDiv.className = `fixed top-5 right-5 z-50 p-4 rounded-lg shadow-xl text-white ${colors[type]}`;
+            alertDiv.textContent = message;
+            
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 4000);
+        }
+
+        // --- Renderer Functions (HTML Templates) ---
+
+        function renderRegistration() {
+            const modeText = state.isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode';
+            
+            return `
+                <div class="flex flex-col items-center justify-center flex-grow p-6">
+                    <div class="w-full max-w-md p-8 rounded-xl shadow-2xl bg-white dark:bg-gray-800 transition-colors duration-300">
+                        <h1 class="text-3xl font-extrabold mb-8 text-center text-gray-900 dark:text-gray-100">
+                            Global Crafts Hub
+                        </h1>
+                        <p class="text-center mb-6 text-lg font-medium text-gray-600 dark:text-gray-300">
+                            Select your path to begin:
+                        </p>
+                        
+                        <!-- Professional/Seller Registration -->
+                        <button onclick="registerUser('professional')"
+                            class="w-full py-4 mb-4 rounded-lg font-bold text-lg text-white btn-primary shadow-lg hover:shadow-xl transform hover:scale-[1.01] transition duration-200">
+                            🎨 Professional Craftsperson & Seller
+                        </button>
+
+                        <!-- Learner/Buyer/Job Seeker Registration -->
+                        <button onclick="registerUser('learner')"
+                            class="w-full py-4 mb-8 rounded-lg font-bold text-lg text-white btn-primary shadow-lg hover:shadow-xl transform hover:scale-[1.01] transition duration-200">
+                            📚 Learner, Buyer & Job Seeker
+                        </button>
+                        
+                        <!-- Mode Toggle -->
+                        <div class="text-center pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <button onclick="toggleMode()"
+                                class="text-sm font-medium px-4 py-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition duration-150">
+                                ${modeText}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMainApp() {
+            const role = state.userRole;
+            const modeText = state.isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode';
+            const navItems = [
+                { name: 'Marketplace', icon: '🛍️', tab: 'marketplace' },
+                { name: 'Learning', icon: '📚', tab: 'learning' },
+                { name: 'Chat', icon: '💬', tab: 'chat' },
+                { name: 'Profile', icon: '👤', tab: 'profile' }
+            ];
+
+            // Determine primary color class based on mode
+            const primaryColor = state.isDarkMode ? 'text-indigo-400' : 'text-indigo-600';
+            const headerBg = state.isDarkMode ? 'bg-gray-800' : 'bg-white';
+            const contentBg = state.isDarkMode ? 'bg-gray-800' : 'bg-white';
+            const tabContainerBg = state.isDarkMode ? 'bg-gray-900' : 'bg-gray-100';
+
+            return `
+                <!-- Header and Nav -->
+                <header class="shadow-md ${headerBg} sticky top-0 z-10">
+                    <div class="max-w-7xl mx-auto flex justify-between items-center p-4">
+                        <h1 class="text-2xl font-black ${primaryColor}">Crafts Hub</h1>
+                        <div class="flex items-center space-x-4">
+                            <p class="text-sm font-medium hidden sm:block">Role: <span class="font-bold capitalize">${role}</span></p>
+                            <button onclick="toggleMode()"
+                                class="text-sm font-medium px-4 py-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition duration-150">
+                                ${modeText}
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <nav class="border-t border-gray-200 dark:border-gray-700 ${tabContainerBg} shadow-inner">
+                        <div class="max-w-7xl mx-auto flex justify-around sm:justify-start">
+                            ${navItems.map(item => `
+                                <button onclick="switchTab('${item.tab}')"
+                                    class="tab-button flex items-center justify-center flex-1 sm:flex-none sm:px-8 py-3 text-lg transition duration-200
+                                    ${state.currentTab === item.tab ? 'active' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'}">
+                                    ${item.icon} <span class="ml-2 font-medium">${item.name}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </nav>
+                </header>
+
+                <!-- Main Content Area -->
+                <main class="flex-grow p-4 sm:p-6 max-w-7xl mx-auto w-full">
+                    <div class="rounded-xl p-6 shadow-xl ${contentBg} min-h-[70vh]">
+                        ${renderTabContent(role)}
+                    </div>
+                </main>
+            `;
+        }
+        
+        // --- Tab Content Functions ---
+
+        function renderTabContent(role) {
+            switch (state.currentTab) {
+                case 'marketplace':
+                    return renderMarketplaceTab(role);
+                case 'learning':
+                    return renderLearningTab();
+                case 'chat':
+                    return renderChatTab();
+                case 'profile':
+                    return renderProfileTab(role);
+                default:
+                    return `<div class="text-center p-10">Select a tab.</div>`;
+            }
+        }
+
+        function renderMarketplaceTab(role) {
+            const roleAction = role === 'professional' ? 'List a New Craft/Course' : 'Browse & Purchase Crafts';
+            const jobAction = role === 'professional' ? 'Find Commissions' : 'Seek Open Jobs';
+            const headerColor = state.isDarkMode ? 'text-purple-400' : 'text-purple-600';
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 ${headerColor}">Marketplace & Job Board</h2>
+                
+                <p class="mb-4 text-lg">
+                    ${role === 'professional' ? 
+                        'Showcase your professional crafts and educational content, or seek specialized commissions.' : 
+                        'Find unique handmade goods, buy courses, and browse job listings in the craft sector.'
+                    }
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <!-- Action Card 1: Buy/Sell/List -->
+                    <div class="p-6 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md">
+                        <h3 class="text-xl font-semibold mb-3">Commerce</h3>
+                        <p class="mb-4 text-gray-600 dark:text-gray-300">
+                            ${role === 'professional' ? 'Manage your inventory and sales records.' : 'Explore curated craft categories.'}
+                        </p>
+                        <button onclick="alertMessage('${roleAction} functionality placeholder', 'info')" class="w-full py-2 rounded-lg text-white font-medium btn-primary">
+                            ${roleAction}
+                        </button>
+                    </div>
+
+                    <!-- Action Card 2: Job Seeking/Commission -->
+                    <div class="p-6 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md">
+                        <h3 class="text-xl font-semibold mb-3">Job & Commission Board</h3>
+                        <p class="mb-4 text-gray-600 dark:text-gray-300">
+                            ${role === 'professional' ? 'Find clients looking for custom work.' : 'Apply for industry-specific roles.'}
+                        </p>
+                        <button onclick="alertMessage('${jobAction} functionality placeholder', 'info')" class="w-full py-2 rounded-lg text-white font-medium btn-primary">
+                            ${jobAction}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trending / Most Needed Section -->
+                <div class="mt-8 p-6 rounded-lg bg-gray-50 dark:bg-gray-700/50">
+                    <h3 class="text-2xl font-bold text-red-500 mb-4">🔥 Trending: Most Needed Skills</h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li>Advanced Digital Sculpting for 3D Printing</li>
+                        <li>E-commerce Marketing for Artisans</li>
+                        <li>Ethical Sourcing and Sustainability in Textiles</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderLearningTab() {
+            const headerColor = state.isDarkMode ? 'text-purple-400' : 'text-purple-600';
+            const courses = [
+                { type: 'Free', title: 'Beginner Wood Carving (Recorded)', downloadable: true },
+                { type: 'Paid', title: 'Live: Advanced Glass Blowing Techniques', downloadable: false },
+                { type: 'Free', title: 'Textile Dyeing & Pattern Making', downloadable: true },
+                { type: 'Paid', title: 'The Artisan Business Masterclass', downloadable: false }
+            ];
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 ${headerColor}">Video Lessons & Courses</h2>
+                <p class="mb-6 text-lg text-gray-600 dark:text-gray-300">
+                    Browse courses by category (Ceramics, Jewelry, Woodworking, Digital Art, etc.).
+                </p>
+
+                <div class="space-y-4">
+                    ${courses.map(course => `
+                        <div class="flex items-center p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition duration-150">
+                            <span class="font-bold mr-4 w-16 text-center 
+                                ${course.type === 'Free' ? 'text-green-500' : 'text-red-500'}">
+                                [${course.type}]
+                            </span>
+                            <span class="flex-grow text-lg">${course.title}</span>
+                            
+                            ${course.downloadable ? `
+                                <button onclick="alertMessage('Downloading ${course.title}...', 'success')" 
+                                    class="ml-4 px-3 py-1 text-xs rounded-full bg-blue-500 text-white font-medium hover:bg-blue-600 transition duration-150">
+                                    Download
+                                </button>
+                            ` : ''}
+
+                            <button onclick="alertMessage('Viewing ${course.title}...', 'info')" 
+                                class="ml-4 px-3 py-1 text-xs rounded-full btn-primary text-white font-medium hover:opacity-90 transition duration-150">
+                                View
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderChatTab() {
+             const headerColor = state.isDarkMode ? 'text-purple-400' : 'text-purple-600';
+            return `
+                <h2 class="text-3xl font-bold mb-6 ${headerColor}">Live Chat & Contact System</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Chat Window -->
+                    <div class="md:col-span-2 flex flex-col h-96 border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
+                        <div class="flex-grow p-4 space-y-3 overflow-y-auto bg-gray-50 dark:bg-gray-700/50">
+                            <!-- Simulated Messages -->
+                            <div class="text-sm">
+                                <span class="font-semibold text-indigo-500">Community Bot:</span> Welcome! Feel free to chat or contact sellers directly.
+                            </div>
+                            <div class="text-sm text-right">
+                                <span class="font-semibold text-teal-500">Learner:</span> @ArtisanX, do you offer custom color textile dyeing?
+                            </div>
+                            <div class="text-sm">
+                                <span class="font-semibold text-purple-500">ArtisanX:</span> Yes! DM me for details. Happy to help!
+                            </div>
+                        </div>
+                        <div class="p-3 border-t border-gray-300 dark:border-gray-600 flex bg-white dark:bg-gray-800">
+                            <input type="text" placeholder="Type a message..."
+                                class="flex-grow p-2 rounded-l-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-gray-100 dark:bg-gray-700">
+                            <button onclick="alertMessage('Message Sent (Simulated)', 'success')"
+                                class="px-4 rounded-r-lg text-white font-medium btn-primary">
+                                Send
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Follow and Contact Sidebar -->
+                    <div class="md:col-span-1 space-y-4">
+                        <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                            <h4 class="font-semibold mb-3">Connect</h4>
+                            <input type="text" placeholder="User ID to Follow/Contact" class="w-full p-2 mb-3 rounded-md bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600">
+                            <button onclick="alertMessage('Now Following (Simulated)', 'info')" class="w-full py-2 mb-2 rounded-lg bg-purple-500 text-white font-medium hover:bg-purple-600">
+                                Follow User
+                            </button>
+                            <button onclick="alertMessage('Opening Direct Message (Simulated)', 'info')" class="w-full py-2 rounded-lg bg-gray-200 text-gray-800 dark:bg-gray-600 dark:text-white font-medium hover:bg-gray-300 dark:hover:bg-gray-500">
+                                Start DM
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderProfileTab(role) {
+            const headerColor = state.isDarkMode ? 'text-purple-400' : 'text-purple-600';
+            const progressLabel = role === 'professional' ? 'Contribution & Sales Progress' : 'Learning & Buying Progress';
+            const progressDetails = state.progress[role];
+
+            return `
+                <h2 class="text-3xl font-bold mb-6 ${headerColor}">Your Activity Dashboard</h2>
+                <div class="space-y-6">
+                    <!-- User Info Card -->
+                    <div class="p-6 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md">
+                        <h3 class="text-xl font-semibold mb-3">User Information</h3>
+                        <p class="text-lg mb-2">Role: <span class="font-bold capitalize text-indigo-500">${role}</span></p>
+                        <p class="text-lg">User ID: <span class="font-mono text-sm break-words bg-gray-100 dark:bg-gray-700 p-1 rounded">user-canvas-xyz-123-${role}</span></p>
+                    </div>
+
+                    <!-- Progress Card -->
+                    <div class="p-6 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md">
+                        <h3 class="text-xl font-semibold mb-3">${progressLabel}</h3>
+                        <div class="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-md">
+                            <p class="font-medium">${progressDetails}</p>
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="alertMessage('Showing detailed report...', 'info')" class="px-4 py-2 rounded-lg bg-green-500 text-white font-medium hover:bg-green-600">
+                                View Full Report
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Settings -->
+                    <div class="p-6 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md">
+                        <h3 class="text-xl font-semibold mb-3">Account Actions</h3>
+                        <button onclick="alertMessage('Logging out...', 'error'); state.currentPage='registration'; state.userRole=null; renderPage();" 
+                            class="w-full py-3 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700 transition duration-150">
+                            Log Out
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- Main Render Loop ---
+
+        function renderPage() {
+            let htmlContent = '';
+            
+            // Apply dark mode class to root HTML element
+            document.documentElement.classList.toggle('dark', state.isDarkMode);
+
+            if (state.currentPage === 'registration') {
+                htmlContent = renderRegistration();
+            } else if (state.currentPage === 'main') {
+                htmlContent = renderMainApp();
+            }
+
+            appElement.innerHTML = htmlContent;
+        }
+
+        // Initialize the application on load
+        window.onload = () => {
+            renderPage();
+        };
+
+    </script>
+</body>
+</html>
